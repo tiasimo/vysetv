@@ -50,7 +50,7 @@ enum _Tab {
   debrid('Debrid', 'Riproduci i torrent tramite un servizio debrid invece che peer to peer. Salvato su questo dispositivo.', Icons.cloud_download_outlined),
   playback('Riproduzione', 'Come si riproducono i video. Salvato su questo dispositivo.', Icons.play_circle_outline_rounded),
   subtitles('Lingue e sottotitoli', 'Lingue di audio e sottotitoli per film, serie TV e anime, e aspetto dei sottotitoli. Salvato su questo dispositivo.', Icons.closed_caption_outlined),
-  about('Informazioni', 'Lorewatch e la sua versione.', Icons.info_outline_rounded),
+  about('Informazioni', 'Atlas e la sua versione.', Icons.info_outline_rounded),
   danger('Zona pericolosa', "Azzeramenti che non si possono annullare.", Icons.warning_amber_rounded);
 
   const _Tab(this.label, this.blurb, this.icon);
@@ -733,9 +733,9 @@ class _ConnectedServices extends StatelessWidget {
       final anime = states[TrackerId.anilist]?.connected ?? false;
       return _Section(
         title: 'Servizi collegati',
-        subtitle: 'Quello che guardi in Lorewatch tiene aggiornate le tue liste. L\'accesso resta su questo dispositivo.',
+        subtitle: 'Quello che guardi in Atlas tiene aggiornate le tue liste. L\'accesso resta su questo dispositivo.',
         children: [
-          for (final id in const [TrackerId.anilist]) ...[ // Lorewatch: only AniList (Simkl and Trakt are switched off)
+          for (final id in const [TrackerId.anilist]) ...[ // Atlas: only AniList (Simkl and Trakt are switched off)
             if (states[id] case final s?) ...[
               _Row(
                 leading: ServiceLogo(switch (id) {
@@ -786,7 +786,7 @@ class _ConnectedServices extends StatelessWidget {
                 _Row(title: 'Sincronizza La mia lista', subtitle: 'Aggiungere qui lo mette nella tua watchlist di Trakt', trailing: _Toggle(AppSettings.traktList)),
                 _Row(
                   title: 'Le rimozioni dalla cronologia arrivano a Trakt',
-                  subtitle: 'Togliere un titolo dalla Cronologia qui rimuove anche le visioni che Lorewatch ha inviato a Trakt',
+                  subtitle: 'Togliere un titolo dalla Cronologia qui rimuove anche le visioni che Atlas ha inviato a Trakt',
                   trailing: _Toggle(AppSettings.traktHistory),
                 ),
               ],
@@ -1068,7 +1068,7 @@ class _Navigation extends StatelessWidget {
         title: 'Navigazione',
         subtitle: 'Le sezioni della barra di navigazione, in ordine: dall\'alto in basso sulla barra laterale, da sinistra a destra sul telefono. '
             'Trascina una riga o usa le frecce per spostarla; spegnine una per nasconderla. '
-            'Lorewatch si apre sulla prima visibile, e Indietro ci riporta lì. Profilo e impostazioni ci sono sempre.',
+            'Atlas si apre sulla prima visibile, e Indietro ci riporta lì. Profilo e impostazioni ci sono sempre.',
         children: [
           ReorderableListView.builder(
             shrinkWrap: true,
@@ -1764,7 +1764,7 @@ class _SubtitlesTab extends StatelessWidget {
         children: [
           _Row(
             title: 'Stile dei sottotitoli',
-            subtitle: 'Torna a come Lorewatch disegna i sottotitoli di base',
+            subtitle: 'Torna a come Atlas disegna i sottotitoli di base',
             trailing: _SmallButton(label: 'Ripristina', icon: Icons.restart_alt_rounded, onTap: _resetCaptionStyle),
           ),
         ],
@@ -2101,7 +2101,7 @@ class _AboutTab extends StatelessWidget {
           final up = Updater.instance;
           final newer = up.newer;
           return _Section(
-            title: 'Lorewatch',
+            title: 'Atlas',
             children: [
               _Row(
                 title: 'Versione',
@@ -2132,7 +2132,7 @@ class _AboutTab extends StatelessWidget {
               ),
               _Row(
                 title: 'Controlla automaticamente',
-                subtitle: 'Cerca una nuova versione all\'avvio di Lorewatch, e te lo dice',
+                subtitle: 'Cerca una nuova versione all\'avvio di Atlas, e te lo dice',
                 trailing: _Toggle(AppSettings.updateAuto),
               ),
               const _Row(title: 'Film, musica, manga, audiolibri e TV in diretta', subtitle: 'Tutto quello che guardi, leggi e ascolti in un unico posto.'),
@@ -2890,7 +2890,7 @@ class _DebridTabState extends State<_DebridTab> {
           if (p != null)
             _Section(
               title: 'Chiave ${p.label}',
-              subtitle: "Conservata nel portachiavi del dispositivo. Non va mai al tuo account Lorewatch.",
+              subtitle: "Conservata nel portachiavi del dispositivo. Non va mai al tuo account Atlas.",
               children: [
                 Padding(
                   padding: const EdgeInsets.symmetric(vertical: 18),
@@ -3000,7 +3000,7 @@ class _DebridTabState extends State<_DebridTab> {
 class _DeviceSync extends StatelessWidget {
   const _DeviceSync();
 
-  static const _tokenUrl = 'https://github.com/settings/tokens/new?scopes=gist&description=Lorewatch';
+  static const _tokenUrl = 'https://github.com/settings/tokens/new?scopes=gist&description=Atlas';
 
   static void _say(BuildContext context, String text) =>
       ScaffoldMessenger.maybeOf(context)?.showSnackBar(SnackBar(content: Text(text)));
@@ -3126,7 +3126,7 @@ class _DeviceSync extends StatelessWidget {
     if (bytes == null) return;
     final n = await GistSync.importBackup(bytes);
     if (!context.mounted) return;
-    _say(context, n == null ? 'Questo file non è un backup di Lorewatch' : 'Backup importato');
+    _say(context, n == null ? 'Questo file non è un backup di Atlas' : 'Backup importato');
   }
 
   @override

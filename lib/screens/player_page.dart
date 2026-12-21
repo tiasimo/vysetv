@@ -1259,7 +1259,7 @@ class _PlayerPageState extends State<_PlayerView> {
     }
     showToast(
       context,
-      Text(err ?? 'In riproduzione su ${p.name} · Lorewatch è in pausa', style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
+      Text(err ?? 'In riproduzione su ${p.name} · Atlas è in pausa', style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
       icon: err == null ? Icons.open_in_new_rounded : Icons.error_outline_rounded,
     );
   }
@@ -3925,13 +3925,13 @@ class _PlayerPageState extends State<_PlayerView> {
           if (_canCopyLink)
             MenuRow(
               title: 'Copia link',
-              detail: _linkIsLocal ? 'Si riproduce solo su questo dispositivo, finché Lorewatch resta aperto' : 'L\'indirizzo dello stream, da incollare in un\'altra app',
+              detail: _linkIsLocal ? 'Si riproduce solo su questo dispositivo, finché Atlas resta aperto' : 'L\'indirizzo dello stream, da incollare in un\'altra app',
               onTap: _copyLink,
             ),
           // not in a watch party: another app would be handed the room's link
           if (!widget.party)
             for (final p in _externals)
-              MenuRow(title: 'Apri in ${p.name}', detail: 'Da dove sei arrivato · Lorewatch va in pausa', chevron: true, onTap: () => _openExternal(p)),
+              MenuRow(title: 'Apri in ${p.name}', detail: 'Da dove sei arrivato · Atlas va in pausa', chevron: true, onTap: () => _openExternal(p)),
         ]),
       ],
     ),

@@ -100,7 +100,7 @@ abstract final class GistSync {
           Uri.parse('$_api/gists'),
           headers: _headers(token),
           body: json.encode({
-            'description': 'Lorewatch · sincronizzazione tra dispositivi',
+            'description': 'Atlas · sincronizzazione tra dispositivi',
             'public': false,
             'files': {
               fileName: {'content': _encode({})},

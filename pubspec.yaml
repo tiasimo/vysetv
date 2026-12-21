@@ -65,6 +65,7 @@ dependencies:
   window_manager: ^0.5.2
   url_launcher: ^6.3.3
   html: ^0.15.5
+  video_player: ^2.10.0 # Atlas: the boot film
   shared_preferences: ^2.3.3
   crypto: ^3.0.5
   pointycastle: 4.0.0
@@ -99,11 +100,11 @@ dev_dependencies:
   flutter_launcher_icons: ^0.14.4
 
 flutter_launcher_icons:
-  image_path: "branding/lorewatch_icon.png"
+  image_path: "branding/atlas_icon.png"
   android: true
   ios: true
   remove_alpha_ios: true
-  background_color_ios: "#07070f"
+  background_color_ios: "#070d16"
   web:
     generate: true
     background_color: "#07080f"

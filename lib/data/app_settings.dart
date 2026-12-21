@@ -4,16 +4,21 @@ import 'package:shared_preferences/shared_preferences.dart';
 /// One look for the app: the accent shown on the Appearance cards and the ambient glow the shell
 /// lays over every page. [glow] null keeps each page's own haze untouched.
 class AppTheme {
-  const AppTheme(this.id, this.name, this.blurb, this.color, {this.glow = true});
+  const AppTheme(this.id, this.name, this.blurb, this.color, {this.glow = true, this.hot});
   final String id;
   final String name;
   final String blurb;
   final Color color;
   final bool glow;
+
+  /// Atlas: the second, hotter tone (gradients, pressed states); a deeper [color] when unset.
+  final Color? hot;
 }
 
 const appThemes = [
-  AppTheme('vyse', 'Lorewatch', 'Luce ambra, foschia viola', Color(0xFFFFA53A), glow: false),
+  // Atlas: the default, from the icon and the boot film (night blue, violet and cyan light)
+  AppTheme('vyse', 'Atlas', 'Blu notte, aurora viola e ciano', Color(0xFF8C7CFF), hot: Color(0xFFC77DFF)),
+  AppTheme('ember', 'Brace', 'Luce ambra, foschia viola', Color(0xFFFFA53A), hot: Color(0xFFFF6A00), glow: false),
   AppTheme('crimson', 'Cremisi', 'Bagliore rosso tenue, come al cinema', Color(0xFFE5383B)),
   AppTheme('abyss', 'Abisso', 'Blu notte, foschia azzurra', Color(0xFF3B82F6)),
   AppTheme('amber', 'Ambra', 'Sfumature oro caldo', Color(0xFFF59E0B)),

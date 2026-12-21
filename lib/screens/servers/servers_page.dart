@@ -100,7 +100,7 @@ class _WelcomeState extends State<_Welcome> {
           SliverPadding(
             padding: EdgeInsets.fromLTRB(inset, top, right, 26),
             sliver: const SliverToBoxAdapter(
-              child: SectionHeader(title: 'I tuoi server', subtitle: 'Plex, Jellyfin ed Emby, dentro Lorewatch'),
+              child: SectionHeader(title: 'I tuoi server', subtitle: 'Plex, Jellyfin ed Emby, dentro Atlas'),
             ),
           ),
           SliverPadding(
@@ -219,7 +219,7 @@ class _Pitch extends StatelessWidget {
             constraints: const BoxConstraints(maxWidth: 560),
             child: Text(
               'Accedi una volta e il tuo server vive qui: Continua a guardare, ogni libreria, ogni stagione. '
-              'Tutto parte nel player di Lorewatch, e i progressi tornano al tuo server.',
+              'Tutto parte nel player di Atlas, e i progressi tornano al tuo server.',
               style: TextStyle(fontSize: 14, height: 1.5, color: VyseColors.textDim),
             ),
           ),

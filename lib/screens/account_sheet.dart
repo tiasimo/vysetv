@@ -170,7 +170,7 @@ class _AccountFormState extends State<_AccountForm> {
         showToast(
           context,
           Text(
-            _change ? 'Password cambiata' : (_register ? 'Benvenuto in Lorewatch, @${u.username}' : 'Accesso eseguito come @${u.username}'),
+            _change ? 'Password cambiata' : (_register ? 'Benvenuto in Atlas, @${u.username}' : 'Accesso eseguito come @${u.username}'),
             style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
           ),
           icon: Icons.check_circle_rounded,
@@ -482,7 +482,7 @@ class _AccountFormState extends State<_AccountForm> {
                 crossAxisAlignment: WrapCrossAlignment.center,
                 children: [
                   Text(
-                    _reset > 0 ? 'Te la sei ricordata?' : (_register ? 'Hai già un account?' : 'Nuovo su Lorewatch?'),
+                    _reset > 0 ? 'Te la sei ricordata?' : (_register ? 'Hai già un account?' : 'Nuovo su Atlas?'),
                     style: TextStyle(fontSize: 13, color: VyseColors.textDim),
                   ),
                   TextButton(

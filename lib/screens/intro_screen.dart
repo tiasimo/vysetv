@@ -1,53 +1,83 @@
-import 'package:flutter/material.dart';
-import 'package:flutter_svg/flutter_svg.dart';
+import 'dart:async';
 
-import '../core/theme.dart';
+import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart';
+import 'package:video_player/video_player.dart';
+
 import '../data/tmdb.dart';
 import 'shell.dart';
 
-/// Boot animation: the book and eye fade up in the dark, the eye sputters and flashes on,
-/// a light sweep crosses the mark, then the wordmark rises in. Everything sits on one
-/// centred column.
+/// Atlas: the boot film (the A and its orbits forming among the stars, up to "100%"), then the
+/// app. A tap skips it. Where the system can't play video (Windows, Linux) the mark fades in
+/// over the same night sky instead.
 class IntroScreen extends StatefulWidget {
   const IntroScreen({super.key});
+
+  /// The film's own night, behind it while it loads and around it on wide screens.
+  static const sky = Color(0xFF070D16);
 
   @override
   State<IntroScreen> createState() => _IntroScreenState();
 }
 
 class _IntroScreenState extends State<IntroScreen> with SingleTickerProviderStateMixin {
-  late final _c = AnimationController(vsync: this, duration: const Duration(milliseconds: 3600));
+  static bool get _canPlay =>
+      kIsWeb ||
+      defaultTargetPlatform == TargetPlatform.android ||
+      defaultTargetPlatform == TargetPlatform.iOS ||
+      defaultTargetPlatform == TargetPlatform.macOS;
+
+  VideoPlayerController? _video;
+  bool _ready = false;
   bool _leaving = false;
-
-  Animation<double> _seg(double a, double b, [Curve curve = Curves.easeOutCubic]) =>
-      CurvedAnimation(parent: _c, curve: Interval(a, b, curve: curve));
-
-  late final _helm = _seg(0, .24);
-  late final _reveal = _seg(.22, .38, Curves.easeInOutCubic);
-  late final _power = TweenSequence([
-    TweenSequenceItem(tween: ConstantTween(.12), weight: 38), // ember while drawing
-    TweenSequenceItem(tween: Tween(begin: .12, end: .9), weight: 3),
-    TweenSequenceItem(tween: Tween(begin: .9, end: .2), weight: 3),
-    TweenSequenceItem(tween: Tween(begin: .2, end: 1.0), weight: 2),
-    TweenSequenceItem(tween: Tween(begin: 1.0, end: .45), weight: 2),
-    TweenSequenceItem(tween: Tween(begin: .45, end: 1.35), weight: 3), // catches, flares
-    TweenSequenceItem(tween: Tween(begin: 1.35, end: 1.0).chain(CurveTween(curve: Curves.easeOut)), weight: 9),
-    TweenSequenceItem(tween: ConstantTween(1.0), weight: 40),
-  ]).animate(_c);
-  late final _sweep = _seg(.54, .72, Curves.easeInOut);
-  late final _tagline = _seg(.76, .9);
-  late final _exit = _seg(.92, 1, Curves.easeInCubic);
+  Timer? _guard;
+  late final _fade = AnimationController(vsync: this, duration: const Duration(milliseconds: 2400));
 
   @override
   void initState() {
     super.initState();
     HomeFeed.instance.warmUp();
-    _c.forward().whenComplete(_goHome);
+    if (_canPlay) {
+      _startFilm();
+    } else {
+      _fade.forward().whenComplete(_goHome);
+    }
+    // never stuck here, whatever the player does
+    _guard = Timer(const Duration(seconds: 14), _goHome);
+  }
+
+  Future<void> _startFilm() async {
+    final v = VideoPlayerController.asset(
+      'assets/brand/atlas_intro.mp4',
+      videoPlayerOptions: VideoPlayerOptions(mixWithOthers: true),
+    );
+    _video = v;
+    try {
+      await v.initialize();
+      if (!mounted) return;
+      v.addListener(_watch);
+      setState(() => _ready = true);
+      await v.play();
+    } catch (_) {
+      if (mounted) _fade.forward().whenComplete(_goHome);
+    }
+  }
+
+  void _watch() {
+    final v = _video;
+    if (v == null || !v.value.isInitialized) return;
+    if (v.value.hasError) {
+      _goHome();
+      return;
+    }
+    final left = v.value.duration - v.value.position;
+    if (v.value.duration > Duration.zero && left <= const Duration(milliseconds: 150)) _goHome();
   }
 
   void _goHome() {
     if (_leaving || !mounted) return;
     _leaving = true;
+    _guard?.cancel();
     Navigator.of(context).pushReplacement(PageRouteBuilder(
       transitionDuration: const Duration(milliseconds: 650),
       pageBuilder: (_, _, _) => const AppShell(),
@@ -63,176 +93,41 @@ class _IntroScreenState extends State<IntroScreen> with SingleTickerProviderStat
 
   @override
   void dispose() {
-    _c.dispose();
+    _guard?.cancel();
+    _video?.removeListener(_watch);
+    _video?.dispose();
+    _fade.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
-    final shortest = MediaQuery.sizeOf(context).shortestSide;
-    final markSize = (shortest * .34).clamp(140.0, 240.0);
-    final wordSize = (markSize * .24).clamp(30.0, 50.0);
-
+    final v = _video;
     return Scaffold(
-      backgroundColor: VyseColors.bg,
+      backgroundColor: IntroScreen.sky,
       body: GestureDetector(
         behavior: HitTestBehavior.opaque,
         onTap: _goHome,
-        child: AnimatedBuilder(
-          animation: _c,
-          builder: (context, _) {
-            final exit = _exit.value;
-            return Opacity(
-              opacity: 1 - exit,
-              child: Transform.scale(
-                scale: 1 + exit * .06,
-                child: Center(
-                  child: Column(mainAxisSize: MainAxisSize.min, children: [
-                    Opacity(
-                      opacity: _helm.value,
-                      child: Transform.translate(
-                        offset: Offset(0, 14 * (1 - _helm.value)),
-                        child: _Helm(
-                          size: markSize,
-                          reveal: _reveal.value,
-                          power: _power.value,
-                          sweep: _sweep.value,
-                        ),
-                      ),
-                    ),
-                    SizedBox(height: markSize * .14),
-                    _RisingWordmark(progress: _c.value, fontSize: wordSize),
-                    const SizedBox(height: 14),
-                    Opacity(
-                      opacity: _tagline.value,
-                      child: Transform.translate(
-                        offset: Offset(0, 6 * (1 - _tagline.value)),
-                        child: const _SpacedText('TROVA LA TUA PROSSIMA OSSESSIONE', spacing: 3.2),
-                      ),
-                    ),
-                  ]),
+        child: _ready && v != null
+            ? SizedBox.expand(
+                child: FittedBox(
+                  // a phone fills the screen with it; a wide screen shows it whole, on its sky
+                  fit: MediaQuery.sizeOf(context).aspectRatio < 1 ? BoxFit.cover : BoxFit.contain,
+                  child: SizedBox(width: v.value.size.width, height: v.value.size.height, child: VideoPlayer(v)),
                 ),
-              ),
-            );
-          },
-        ),
-      ),
-    );
-  }
-}
-
-/// Lorewatch mark: the unlit book and eye, with the lit version flickering on over it, plus the light sweep.
-class _Helm extends StatelessWidget {
-  const _Helm({required this.size, required this.reveal, required this.power, required this.sweep});
-  final double size;
-  final double reveal;
-  final double power;
-  final double sweep;
-
-  @override
-  Widget build(BuildContext context) {
-    final lit = (power.clamp(0.0, 1.0) * reveal).clamp(0.0, 1.0);
-    final flare = (power - 1).clamp(0.0, 1.0);
-    Widget helm = Stack(children: [
-      SvgPicture.asset('assets/brand/lorewatch_mark_unlit.svg', width: size, height: size),
-      Opacity(
-        opacity: lit,
-        child: SvgPicture.asset('assets/brand/lorewatch_mark.svg', width: size, height: size),
-      ),
-    ]);
-    if (sweep > 0 && sweep < 1) {
-      helm = ShaderMask(
-        blendMode: BlendMode.srcATop,
-        shaderCallback: (r) => LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: const [Color(0x00FFFFFF), Color(0x44FFFFFF), Color(0x00FFFFFF)],
-          stops: const [.42, .5, .58],
-          transform: _Shift(-r.width + sweep * r.width * 3),
-        ).createShader(Offset.zero & r.size),
-        child: helm,
-      );
-    }
-    return SizedBox.square(
-      dimension: size,
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          shape: BoxShape.circle,
-          boxShadow: [
-            if (lit > .15)
-              BoxShadow(
-                color: const Color(0xFFFF8A1A).withValues(alpha: .10 * lit + .12 * flare),
-                blurRadius: size * .35,
-                spreadRadius: -size * .18,
-                offset: Offset(0, -size * .12),
-              ),
-          ],
-        ),
-        child: helm,
-      ),
-    );
-  }
-}
-
-class _Shift extends GradientTransform {
-  const _Shift(this.dx);
-  final double dx;
-  @override
-  Matrix4 transform(Rect bounds, {TextDirection? textDirection}) => Matrix4.translationValues(dx, 0, 0);
-}
-
-class _RisingWordmark extends StatelessWidget {
-  const _RisingWordmark({required this.progress, required this.fontSize});
-  final double progress;
-  final double fontSize;
-
-  static const _letters = ['L', 'o', 'r', 'e', 'w', 'a', 't', 'c', 'h'];
-
-  @override
-  Widget build(BuildContext context) => Row(mainAxisSize: MainAxisSize.min, children: [
-        for (var i = 0; i < _letters.length; i++)
-          Builder(builder: (_) {
-            final start = .58 + i * .035;
-            final t = Curves.easeOutCubic.transform(((progress - start) / .14).clamp(0.0, 1.0));
-            final tv = i >= 4;
-            return Opacity(
-              opacity: t,
-              child: Transform.translate(
-                offset: Offset(0, fontSize * .45 * (1 - t)),
-                child: Text(
-                  _letters[i],
-                  style: TextStyle(
-                    fontSize: fontSize,
-                    fontWeight: FontWeight.w800,
-                    letterSpacing: -.5,
-                    height: 1,
-                    color: tv ? VyseColors.accent : VyseColors.text,
-                    shadows: tv ? [Shadow(color: VyseColors.accentHot.withValues(alpha: .5 * t), blurRadius: 20)] : null,
+              )
+            : _canPlay
+            ? const SizedBox.expand()
+            : Center(
+                child: FadeTransition(
+                  opacity: CurvedAnimation(parent: _fade, curve: const Interval(0, .5, curve: Curves.easeOut)),
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(40),
+                    child: Image.asset('assets/brand/atlas_mark.png', width: 180, height: 180),
                   ),
                 ),
               ),
-            );
-          }),
-      ]);
-}
-
-/// Letter-spaced text that stays optically centred (Flutter adds the spacing after the last glyph too).
-class _SpacedText extends StatelessWidget {
-  const _SpacedText(this.text, {required this.spacing});
-  final String text;
-  final double spacing;
-
-  @override
-  Widget build(BuildContext context) => Padding(
-        padding: EdgeInsets.only(left: spacing),
-        child: Text(
-          text,
-          style: TextStyle(
-            color: VyseColors.textFaint,
-            fontSize: 11.5,
-            letterSpacing: spacing,
-            fontWeight: FontWeight.w600,
-          ),
-        ),
-      );
+      ),
+    );
+  }
 }

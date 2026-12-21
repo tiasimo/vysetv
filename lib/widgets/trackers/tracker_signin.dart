@@ -26,7 +26,7 @@ Future<void> connectTracker(BuildContext context, TrackerId id) async {
   if (!browser && !paste) {
     showToast(
       context,
-      Text('Per ora collega ${id.label} da Lorewatch su un computer', style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
+      Text('Per ora collega ${id.label} da Atlas su un computer', style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
       icon: Icons.computer_rounded,
     );
     return;
@@ -130,7 +130,7 @@ class _SignInState extends State<_SignIn> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             if (!_pasting) ...[
-              Text('Completa l\'accesso nel browser, poi torna in Lorewatch: lo rileva da solo.', style: dim),
+              Text('Completa l\'accesso nel browser, poi torna in Atlas: lo rileva da solo.', style: dim),
               if (_error == null) ...[
                 const SizedBox(height: 16),
                 SizedBox(height: 3, child: LinearProgressIndicator(color: VyseColors.accent, backgroundColor: VyseColors.ink.withValues(alpha: .10))),
@@ -140,7 +140,7 @@ class _SignInState extends State<_SignIn> {
                 TextButton(onPressed: _switchToPaste, child: const Text('Incolla invece un token')),
               ],
             ] else ...[
-              Text('Apri AniList, approva Lorewatch, poi copia il token che mostra e incollalo qui.', style: dim),
+              Text('Apri AniList, approva Atlas, poi copia il token che mostra e incollalo qui.', style: dim),
               const SizedBox(height: 10),
               Align(
                 alignment: Alignment.centerLeft,
@@ -257,7 +257,7 @@ class _DeviceCodeDialogState extends State<_DeviceCodeDialog> {
             else if (c == null)
               SizedBox(height: 3, child: LinearProgressIndicator(color: VyseColors.accent, backgroundColor: VyseColors.ink.withValues(alpha: .10)))
             else ...[
-              Text('Vai su ${c.site} e inserisci questo codice. Lorewatch si collega appena lo approvi.', style: dim),
+              Text('Vai su ${c.site} e inserisci questo codice. Atlas si collega appena lo approvi.', style: dim),
               const SizedBox(height: 16),
               Center(
                 child: SelectableText(

@@ -49,7 +49,7 @@ class _UpdateDialog extends StatelessWidget {
         final List<Widget> actions;
         switch (stage) {
           case UpdateStage.downloading || UpdateStage.verifying:
-            title = stage == UpdateStage.verifying ? 'Controllo il download' : 'Scarico Lorewatch ${u?.version ?? ''}';
+            title = stage == UpdateStage.verifying ? 'Controllo il download' : 'Scarico Atlas ${u?.version ?? ''}';
             final total = up.file?.size ?? 0;
             body = [
               ClipRRect(
@@ -74,13 +74,13 @@ class _UpdateDialog extends StatelessWidget {
             ];
             actions = [if (stage == UpdateStage.downloading) TextButton(onPressed: up.cancel, child: const Text('Annulla'))];
           case UpdateStage.installing:
-            title = Platform.isWindows || Platform.isLinux ? 'Riavvio di Lorewatch' : 'Installazione';
+            title = Platform.isWindows || Platform.isLinux ? 'Riavvio di Atlas' : 'Installazione';
             body = [
               Row(
                 children: [
                   SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2.2, color: VyseColors.accent)),
                   SizedBox(width: 14),
-                  Expanded(child: Text('Metto al suo posto la nuova versione. Lorewatch si chiude e si riapre da solo.', style: TextStyle(color: VyseColors.textDim, height: 1.45))),
+                  Expanded(child: Text('Metto al suo posto la nuova versione. Atlas si chiude e si riapre da solo.', style: TextStyle(color: VyseColors.textDim, height: 1.45))),
                 ],
               ),
             ];
@@ -90,9 +90,9 @@ class _UpdateDialog extends StatelessWidget {
             body = [
               Text(
                 Platform.isAndroid
-                    ? 'Android chiede se installare l\'aggiornamento. Tocca Installa. Se prima chiede di consentire le installazioni da Lorewatch, consentile e torna qui.'
+                    ? 'Android chiede se installare l\'aggiornamento. Tocca Installa. Se prima chiede di consentire le installazioni da Atlas, consentile e torna qui.'
                     : Platform.isMacOS
-                    ? 'L\'immagine disco è aperta. Chiudi Lorewatch, trascina il nuovo Lorewatch in Applicazioni, poi riaprilo.'
+                    ? 'L\'immagine disco è aperta. Chiudi Atlas, trascina il nuovo Atlas in Applicazioni, poi riaprilo.'
                     : 'Il download si è aperto nel browser. Installalo da lì.',
                 style: TextStyle(color: VyseColors.textDim, height: 1.5),
               ),
@@ -106,7 +106,7 @@ class _UpdateDialog extends StatelessWidget {
               if (up.newer != null) _primary('Riprova', up.update),
             ];
           case UpdateStage.available when u != null:
-            title = 'Lorewatch ${u.version} è pronto';
+            title = 'Atlas ${u.version} è pronto';
             body = [
               Text(
                 ['You have ${up.current}', if (u.date.isNotEmpty) 'pubblicato il ${u.date}', if ((up.file?.size ?? 0) > 0) bytesLabel(up.file!.size)].join('  ·  '),
@@ -143,7 +143,7 @@ class _UpdateDialog extends StatelessWidget {
             title = up.stage == UpdateStage.checking ? 'Controllo aggiornamenti' : "Sei aggiornato";
             body = [
               Text(
-                up.stage == UpdateStage.checking ? 'Un momento.' : 'Lorewatch ${up.current} è la versione più recente.',
+                up.stage == UpdateStage.checking ? 'Un momento.' : 'Atlas ${up.current} è la versione più recente.',
                 style: TextStyle(color: VyseColors.textDim, height: 1.5),
               ),
             ];

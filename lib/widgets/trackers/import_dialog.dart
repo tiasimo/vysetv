@@ -103,7 +103,7 @@ class _ImportDialogState extends State<_ImportDialog> {
               const SizedBox(height: 16),
               SizedBox(height: 3, child: LinearProgressIndicator(color: VyseColors.accent, backgroundColor: VyseColors.ink.withValues(alpha: .10))),
             ] else if (nothing)
-              Text('Tutto quello che c\'è su $label è già in Lorewatch.', style: dim)
+              Text('Tutto quello che c\'è su $label è già in Atlas.', style: dim)
             else if (p != null) ...[
               Text('Trovati ${p.found} titoli su $label. Su $label non cambia niente.', style: dim),
               const SizedBox(height: 8),

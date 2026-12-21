@@ -839,7 +839,7 @@ class _TAuth {
   String get quickConnectWaiting => 'In attesa di approvazione…';
   String get quickConnectCancel => 'Annulla';
   String get quickConnectExpired => 'Quick Connect scaduto. Riprova.';
-  String get localDataRecoveryRequired => 'Lorewatch non è riuscito a recuperare in sicurezza l\'accesso e i dati di riproduzione in sospeso. Accedi di nuovo.';
+  String get localDataRecoveryRequired => 'Atlas non è riuscito a recuperare in sicurezza l\'accesso e i dati di riproduzione in sospeso. Accedi di nuovo.';
   String get pinCheckRejected => 'Il controllo del PIN di Plex è stato rifiutato';
 }
 

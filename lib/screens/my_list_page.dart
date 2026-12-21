@@ -99,7 +99,7 @@ class _MyListPageState extends State<MyListPage> {
   final _scroll = ScrollController();
   final _search = TextEditingController();
   _Filter _filter = _Filter.all;
-  WatchStatus? _status; // Lorewatch: one of the lists, or null for every list
+  WatchStatus? _status; // Atlas: one of the lists, or null for every list
   bool _selecting = false;
   final _selected = <String>{};
 

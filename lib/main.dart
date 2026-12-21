@@ -131,7 +131,7 @@ Future<void> main() async {
   if (isDesktopNative) {
     await windowManager.ensureInitialized();
     final options = WindowOptions(
-      title: 'Lorewatch',
+      title: 'Atlas',
       size: Size(1440, 900),
       minimumSize: Size(400, 640),
       center: true,
@@ -165,6 +165,9 @@ class _VyseAppState extends State<VyseApp> with WidgetsBindingObserver {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     AppSettings.themeMode.addListener(_apply);
+    AppSettings.themeId.addListener(_repaint);
+    VyseColors.themeColor = () => AppSettings.theme.color;
+    VyseColors.themeHot = () => AppSettings.theme.hot;
     VyseColors.light = _wantLight();
   }
 
@@ -172,6 +175,7 @@ class _VyseAppState extends State<VyseApp> with WidgetsBindingObserver {
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
     AppSettings.themeMode.removeListener(_apply);
+    AppSettings.themeId.removeListener(_repaint);
     super.dispose();
   }
 
@@ -187,6 +191,12 @@ class _VyseAppState extends State<VyseApp> with WidgetsBindingObserver {
     final light = _wantLight();
     if (light == VyseColors.light) return;
     VyseColors.light = light;
+    _repaint();
+  }
+
+  /// Atlas: the accent follows the Appearance theme, so a new theme repaints everything too.
+  void _repaint() {
+    if (!mounted) return;
     setState(() {});
     // the colours are read while pages build, so every page builds again (keeping its place)
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -201,7 +211,7 @@ class _VyseAppState extends State<VyseApp> with WidgetsBindingObserver {
 
   @override
   Widget build(BuildContext context) => MaterialApp(
-        title: 'Lorewatch',
+        title: 'Atlas',
         navigatorKey: rootNavigatorKey,
         debugShowCheckedModeBanner: false,
         theme: buildVyseTheme(),

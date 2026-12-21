@@ -245,7 +245,7 @@ class _LiveTvPageState extends State<LiveTvPage> {
           child: EmptyState(
             icon: Icons.dns_outlined,
             title: 'Ancora nessun portale',
-            body: 'Aggiungine uno con indirizzo e accesso, importa una lista JSON, o lascia che Lorewatch ne trovi qualcuno.',
+            body: 'Aggiungine uno con indirizzo e accesso, importa una lista JSON, o lascia che Atlas ne trovi qualcuno.',
           ),
         )
       else

@@ -245,7 +245,10 @@ class VyseMark extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) =>
-      SvgPicture.asset('assets/brand/lorewatch_mark.svg', width: size, height: size);
+      ClipRRect(
+        borderRadius: BorderRadius.circular(size * .26),
+        child: Image.asset('assets/brand/atlas_mark.png', width: size, height: size, filterQuality: FilterQuality.medium),
+      );
 }
 
 class VyseWordmark extends StatelessWidget {
@@ -255,8 +258,8 @@ class VyseWordmark extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Text.rich(
         TextSpan(children: [
-          TextSpan(text: 'Lore'),
-          TextSpan(text: 'watch', style: TextStyle(color: VyseColors.accent)),
+          TextSpan(text: 'At'),
+          TextSpan(text: 'las', style: TextStyle(color: VyseColors.accent)),
         ]),
         maxLines: 1,
         softWrap: false,

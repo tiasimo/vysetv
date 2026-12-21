@@ -491,7 +491,22 @@ class _AmbientGlow extends StatelessWidget {
                           stops: const [0, .45, 1],
                         ),
                       ),
-                      child: const SizedBox.expand(),
+                      // Atlas: the icon's cyan, low on the other side
+                      child: t.id != 'vyse'
+                          ? const SizedBox.expand()
+                          : DecoratedBox(
+                              decoration: BoxDecoration(
+                                gradient: RadialGradient(
+                                  center: const Alignment(-1.1, .2),
+                                  radius: 1.1,
+                                  colors: [
+                                    const Color(0xFF4FD8F0).withValues(alpha: VyseColors.light ? .07 : .09),
+                                    const Color(0xFF4FD8F0).withValues(alpha: 0),
+                                  ],
+                                ),
+                              ),
+                              child: const SizedBox.expand(),
+                            ),
                     ),
             );
           },

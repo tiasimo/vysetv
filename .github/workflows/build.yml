@@ -402,14 +402,14 @@ jobs:
         run: |
           set -e
           cd build/app/outputs/flutter-apk
-          for abi in arm64-v8a armeabi-v7a x86_64; do cp "app-$abi-release.apk" "Lorewatch-$abi.apk"; done
+          for abi in arm64-v8a armeabi-v7a x86_64; do cp "app-$abi-release.apk" "Atlas-$abi.apk"; done
           python3 - <<'PY'
           import hashlib, json, os, datetime
           run = os.environ['RUN']; repo = os.environ['REPO']
           base = f'https://github.com/{repo}/releases/download/build-{run}'
           files = {}
           for abi in ['arm64-v8a', 'armeabi-v7a', 'x86_64']:
-              name = f'Lorewatch-{abi}.apk'
+              name = f'Atlas-{abi}.apk'
               data = open(name, 'rb').read()
               files[f'android-{abi}'] = {'urls': [f'{base}/{name}'], 'sha256': hashlib.sha256(data).hexdigest(), 'size': len(data)}
           notes = (os.environ.get('MSG') or '').split('\n')[0].replace('[android]', '').strip()
@@ -419,8 +419,8 @@ jobs:
           PY
           openssl dgst -sha256 -sign "$RUNNER_TEMP/update-key.pem" -out latest.sig.bin latest.json
           base64 -w0 latest.sig.bin > latest.json.sig
-          gh release create "build-$RUN" -R "$REPO" --latest --title "Lorewatch 1.0.$RUN" --notes "$MSG" \
-            Lorewatch-arm64-v8a.apk Lorewatch-armeabi-v7a.apk Lorewatch-x86_64.apk latest.json latest.json.sig
+          gh release create "build-$RUN" -R "$REPO" --latest --title "Atlas 1.0.$RUN" --notes "$MSG" \
+            Atlas-arm64-v8a.apk Atlas-armeabi-v7a.apk Atlas-x86_64.apk latest.json latest.json.sig
 
   windows:
     name: Windows (x64)

@@ -340,7 +340,7 @@ class _SignInState extends State<_SignIn> {
   Widget _chooseView() => Column(
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
-      _header(title: 'Collega un server', body: 'Guarda la tua libreria con Lorewatch. Scegli cosa usa il tuo server.'),
+      _header(title: 'Collega un server', body: 'Guarda la tua libreria con Atlas. Scegli cosa usa il tuo server.'),
       for (final (i, b) in const [MediaBackend.plex, MediaBackend.jellyfin, MediaBackend.emby].indexed)
         Padding(
           padding: const EdgeInsets.only(bottom: 10),
@@ -382,7 +382,7 @@ class _SignInState extends State<_SignIn> {
           leading: const BrandMark(MediaBackend.plex, size: 34),
           back: widget.backend == null,
           title: 'Accedi con Plex',
-          body: 'Abbiamo aperto plex.tv nel browser. Accedi lì e premi Consenti, e Lorewatch lo rileva da solo.',
+          body: 'Abbiamo aperto plex.tv nel browser. Accedi lì e premi Consenti, e Atlas lo rileva da solo.',
         ),
         _errorLine(),
         if (_error != null)
@@ -416,7 +416,7 @@ class _SignInState extends State<_SignIn> {
           ]),
         ],
         const SizedBox(height: 16),
-        const _Note(icon: Icons.lock_outline_rounded, text: 'Lorewatch non vede mai la tua password Plex. L\'accesso resta su questo dispositivo.'),
+        const _Note(icon: Icons.lock_outline_rounded, text: 'Atlas non vede mai la tua password Plex. L\'accesso resta su questo dispositivo.'),
       ],
     );
   }

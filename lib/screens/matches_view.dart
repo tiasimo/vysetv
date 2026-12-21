@@ -162,7 +162,7 @@ class _MatchesViewState extends State<MatchesView> {
             for (final e in byLeague.entries) shelf(e.key.name, e.value, e.key.path),
             Padding(
               padding: EdgeInsets.fromLTRB(inset, 4, right, 0),
-              child: Text('Calendari e palinsesti USA da ESPN. Canali internazionali aggiunti da Lorewatch.',
+              child: Text('Calendari e palinsesti USA da ESPN. Canali internazionali aggiunti da Atlas.',
                   style: TextStyle(fontSize: 11, color: VyseColors.textFaint)),
             ),
           ],
@@ -309,7 +309,7 @@ class _MatchPageState extends State<MatchPage> {
             SliverPadding(
               padding: EdgeInsets.fromLTRB(inset, 16, right, 0),
               sliver: SliverToBoxAdapter(
-                child: Text('Scegli un canale e Lorewatch cerca nei tuoi portali, poi legge le loro guide TV per trovare il canale esatto (beIN Sports 2, AR…).',
+                child: Text('Scegli un canale e Atlas cerca nei tuoi portali, poi legge le loro guide TV per trovare il canale esatto (beIN Sports 2, AR…).',
                     style: TextStyle(fontSize: 12, color: VyseColors.textFaint)),
               ),
             ),
