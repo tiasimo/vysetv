@@ -3,6 +3,7 @@ import 'dart:math' as math;
 
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
+import '../services/manga/mangaworld_source.dart' show MangaWorldSource;
 import 'package:flutter/rendering.dart' show ScrollDirection;
 import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -510,8 +511,9 @@ class _StripPage extends StatelessWidget {
 /// Lorewatch: MangaWorld's and MangaRead's image servers want a browser's User-Agent and the site as Referer.
 Map<String, String>? mangaImageHeaders(String url) => url.contains('mangaworld')
     ? const {
-        'User-Agent': 'Mozilla/5.0 (Linux; Android 13) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Mobile Safari/537.36',
-        'Referer': 'https://www.mangaworld.mx/',
+        // the one the Mihon extension sends for MangaWorld's images
+        'User-Agent': 'Mozilla/5.0 (Linux; U; Android 4.1.1; en-gb; Build/KLP) AppleWebKit/534.30 (KHTML, like Gecko) Version/4.0 Safari/534.30',
+        'Referer': '${MangaWorldSource.base}/',
       }
     : url.contains('mangaread')
     ? const {

@@ -5,12 +5,12 @@ import 'package:http/http.dart' as http;
 import '../../models/manga/manga.dart';
 import '../../models/manga/manga_chapter.dart';
 
-/// Lorewatch: MangaWorld (mangaworld.mx), Italian scanlations. Read from its web pages, the way
+/// Atlas: MangaWorld (mangaworld.me), Italian scanlations. Read from its web pages, the way
 /// the Mihon extension does it (keiyoushi/extensions-source, multisrc/mangaworld). Series ids
 /// are kept as `mw:<path>` and chapter ids as `mw:<path of the reader page>`.
 class MangaWorldSource {
   /// The site moves to a new domain from time to time; this is the one in use.
-  static const base = 'https://www.mangaworld.mx';
+  static const base = 'https://www.mangaworld.me'; // moved from .mx (Dec 2026)
   static const _ua =
       'Mozilla/5.0 (Linux; Android 13) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Mobile Safari/537.36';
   static final _cookieRe = RegExp(r'document\.cookie="(MWCookie[^"]+)"');
@@ -106,14 +106,19 @@ class MangaWorldSource {
   List<Manga> _grid(String html) {
     final doc = html_parser.parse(html);
     final out = <Manga>[];
-    for (final e in doc.querySelectorAll('div.comics-grid .entry')) {
-      final a = e.querySelector('a');
+    // the site's new layout (cards), then the old one (entries)
+    var cards = doc.querySelectorAll('.archive-grid .archive-card, article.card');
+    final fresh = cards.isNotEmpty;
+    if (!fresh) cards = doc.querySelectorAll('div.comics-grid .entry');
+    for (final e in cards) {
+      final a = fresh ? e.querySelector('.card-title a') : e.querySelector('a');
       final href = a?.attributes['href'];
       if (a == null || href == null || href.isEmpty) continue;
       var path = _pathOf(href);
       if (path.endsWith('/')) path = path.substring(0, path.length - 1);
-      final img = e.querySelector('a.thumb img')?.attributes['src'];
-      final title = (a.attributes['title'] ?? e.querySelector('.name')?.text ?? '').trim();
+      final img = (fresh ? e.querySelector('.card-cover img') : e.querySelector('a.thumb img'))?.attributes['src'];
+      final t = a.attributes['title'] ?? '';
+      final title = (t.trim().isNotEmpty ? t : (fresh ? a.text : (e.querySelector('.name')?.text ?? ''))).trim();
       out.add(Manga(
         id: 'mw:$path',
         title: title.isEmpty ? '?' : title,
@@ -130,8 +135,11 @@ class MangaWorldSource {
   Future<List<MangaChapter>> chapters(String seriesId) async {
     final doc = html_parser.parse(await _get('$base${_path(seriesId)}'));
     final out = <MangaChapter>[];
-    for (final c in doc.querySelectorAll('.chapters-wrapper .chapter')) {
-      final a = c.querySelector('a.chap');
+    var rows = doc.querySelectorAll('.volume-list .ch-row');
+    final fresh = rows.isNotEmpty;
+    if (!fresh) rows = doc.querySelectorAll('.chapters-wrapper .chapter');
+    for (final c in rows) {
+      final a = c.querySelector(fresh ? 'a.ch' : 'a.chap');
       final href = a?.attributes['href'];
       if (href == null || href.isEmpty) continue;
       var path = _pathOf(href);
@@ -141,7 +149,7 @@ class MangaWorldSource {
       } else if (!path.contains('style=list')) {
         path += path.contains('?') ? '&style=list' : '?style=list';
       }
-      final name = (c.querySelector('span.d-inline-block')?.text ?? a!.text).trim();
+      final name = (c.querySelector(fresh ? '.ch-name' : 'span.d-inline-block')?.text ?? a!.text).trim();
       final n = RegExp(r'capitolo\s([0-9]+(?:\.[0-9]+)?)', caseSensitive: false).firstMatch(name);
       out.add(MangaChapter(
         id: 'mw:$path',
@@ -159,7 +167,7 @@ class MangaWorldSource {
     try {
       final doc = html_parser.parse(await _get('$base${_path(chapterId)}'));
       return [
-        for (final img in doc.querySelectorAll('div#page img.page-image'))
+        for (final img in doc.querySelectorAll('img.reader-page, div#page img.page-image'))
           if ((img.attributes['src'] ?? '').isNotEmpty) _abs(img.attributes['src']!),
       ];
     } catch (e) {
