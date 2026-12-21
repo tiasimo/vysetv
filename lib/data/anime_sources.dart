@@ -25,7 +25,7 @@ import 'subtitles.dart' show SubtitleTrack, subtitleTrack;
 /// * AnimeHeaven: animeheaven.me, by title (from the Anivault scraper); MP4.
 /// * DesiDubAnime: desidubanime.me through VidMoly, by title (from the Anivault scraper); Hindi dub.
 /// * AnimeWorld / AnimeWorld ITA (Lorewatch): animeworld.ac, by AniList id; Italian subs or dub. MP4.
- * MegaPlay / MegaPlay Dub: megaplay.buzz, by AniList id. AES-encrypted stream URL, subtitles,
+/// * MegaPlay / MegaPlay Dub: megaplay.buzz, by AniList id. AES-encrypted stream URL, subtitles,
 ///   and intro/outro markers.
 ///
 /// Gone, or now only letting their own pages in (left that way):
