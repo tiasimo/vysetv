@@ -54,6 +54,7 @@ class _IntroScreenState extends State<IntroScreen> with SingleTickerProviderStat
     _video = v;
     try {
       await v.initialize();
+      await v.setVolume(0); // silent: the film has no sound track any more, and never plays one
       if (!mounted) return;
       v.addListener(_watch);
       setState(() => _ready = true);
