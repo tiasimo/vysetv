@@ -737,6 +737,7 @@ class _AudioToggle extends StatelessWidget {
     valueListenable: AppSettings.animeAudio,
     builder: (context, audio, _) {
       final dub = audio.isNotEmpty;
+      final ita = audio == 'Italian';
       Widget side(String label, bool on, VoidCallback pick) => Pressable(
         onTap: on ? () {} : pick,
         builder: (context, hovered, _) => AnimatedContainer(
@@ -756,7 +757,7 @@ class _AudioToggle extends StatelessWidget {
         ),
       );
       return Tooltip(
-        message: dub ? 'Doppiaggio $audio se c\'è' : 'Audio giapponese con sottotitoli',
+        message: ita ? 'Doppiaggio italiano se c\'è' : dub ? 'Doppiaggio inglese se c\'è' : 'Audio giapponese con sottotitoli',
         child: Container(
           height: 38,
           padding: const EdgeInsets.all(4),
@@ -767,7 +768,8 @@ class _AudioToggle extends StatelessWidget {
           ),
           child: Row(mainAxisSize: MainAxisSize.min, children: [
             side('Sub', !dub, () => AppSettings.animeAudio.set('')),
-            side('Dub', dub, () => AppSettings.animeAudio.set('English')),
+            side('ITA', ita, () => AppSettings.animeAudio.set('Italian')),
+            side('ENG', dub && !ita, () => AppSettings.animeAudio.set('English')),
           ]),
         ),
       );
