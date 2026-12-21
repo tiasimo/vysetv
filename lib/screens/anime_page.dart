@@ -13,6 +13,7 @@ import '../widgets/common.dart';
 import '../widgets/media_rows.dart';
 import '../widgets/page_scrollbar.dart';
 import 'details_page.dart' show openAnime, animeColor, airsIn;
+import '../widgets/deck_hero.dart';
 
 /// The Anime tab: AniList's catalogue with search and every filter AniList's own browse page has.
 class AnimePage extends StatefulWidget {
@@ -42,6 +43,7 @@ class _AnimePageState extends State<AnimePage> {
   final _filterScroll = ScrollController();
   final _search = TextEditingController();
   final _searchFocus = FocusNode();
+  final _tint = ValueNotifier<Color?>(null);
 
   @override
   void initState() {
@@ -297,7 +299,9 @@ class _AnimePageState extends State<AnimePage> {
 
     return ColoredBox(
       color: VyseColors.bg,
-      child: PageScrollbar(
+      child: Stack(children: [
+        Positioned(top: 0, left: 0, right: 0, child: DeckGlow(tint: _tint)),
+        PageScrollbar(
         controller: _scroll,
         child: CustomScrollView(controller: _scroll, slivers: [
           SliverPadding(
@@ -343,6 +347,31 @@ class _AnimePageState extends State<AnimePage> {
                         ),
                 ),
                 const SizedBox(height: 18),
+                // Atlas: the deck of the first anime, in the order the page is sorted by
+                if (_items.isNotEmpty && _q.search.trim().isEmpty) ...[
+                  DeckHero(
+                    tint: _tint,
+                    slides: [
+                      for (final (n, a) in _items.take(8).indexed)
+                        DeckSlide(
+                          key: 'anime/${a.id}',
+                          image: a.cover ?? a.coverSmall,
+                          label: '${_q.sort.label}  ·  ${n + 1}',
+                          title: a.title,
+                          meta: [
+                            a.formatLabel,
+                            if (a.year != null) '${a.year}',
+                            if (a.episodes != null) '${a.episodes} episodi',
+                            if (a.score != null) '${a.score}%',
+                          ].join('  ·  '),
+                          overview: a.description,
+                          action: 'Vedi',
+                          onOpen: () => openAnime(context, a),
+                        ),
+                    ],
+                  ),
+                  const SizedBox(height: 30),
+                ],
                 Row(children: [
                   Expanded(
                     child: _SortBar(
@@ -377,6 +406,7 @@ class _AnimePageState extends State<AnimePage> {
           ),
         ]),
       ),
+      ]),
     );
   }
 

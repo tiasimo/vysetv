@@ -10,6 +10,7 @@ import '../data/manga_library.dart';
 import '../models/manga/manga.dart';
 import '../services/manga/manga_service.dart';
 import '../widgets/common.dart';
+import '../widgets/deck_hero.dart';
 import '../widgets/manga_widgets.dart';
 import '../widgets/media_rows.dart';
 import '../widgets/page_scrollbar.dart';
@@ -127,6 +128,8 @@ class _MangaPageState extends State<MangaPage> {
     }
   }
 
+  final _tint = ValueNotifier<Color?>(null);
+
   @override
   Widget build(BuildContext context) {
     final ff = Layout.of(context);
@@ -145,7 +148,7 @@ class _MangaPageState extends State<MangaPage> {
     return ColoredBox(
       color: VyseColors.bg,
       child: Stack(children: [
-        const Positioned(top: -220, right: -160, child: PageGlow()),
+        Positioned(top: 0, left: 0, right: 0, child: DeckGlow(tint: _tint)),
         PageScrollbar(
           controller: _scroll,
           child: CustomScrollView(controller: _scroll, slivers: [
@@ -230,6 +233,12 @@ class _MangaPageState extends State<MangaPage> {
                 ),
               ),
             const SliverToBoxAdapter(child: SizedBox(height: 26)),
+            // Atlas: the deck: what you're reading, else the first of the library
+            if (browsing && _tag == null)
+              SliverPadding(
+                padding: EdgeInsets.fromLTRB(inset, 0, right, 30),
+                sliver: SliverToBoxAdapter(child: _MangaDeck(tint: _tint, browse: _items)),
+              ),
             if (browsing && _tag == null) ...[
               SliverToBoxAdapter(child: _ContinueShelf(coverW: coverW)),
               SliverToBoxAdapter(child: _FavoritesShelf(coverW: coverW)),
@@ -360,4 +369,53 @@ class _FavoritesShelf extends StatelessWidget {
           );
         },
       );
+}
+
+
+/// Atlas: the deck on top of the Manga page.
+class _MangaDeck extends StatelessWidget {
+  const _MangaDeck({required this.tint, required this.browse});
+  final ValueNotifier<Color?> tint;
+  final List<Manga> browse;
+
+  @override
+  Widget build(BuildContext context) => ValueListenableBuilder<int>(
+    valueListenable: MangaHistory.revision,
+    builder: (context, rev, _) => FutureBuilder<List<MangaProgress>>(
+      key: ValueKey(rev),
+      future: MangaHistory.load(),
+      builder: (context, snap) {
+        final rows = snap.data ?? const <MangaProgress>[];
+        final slides = rows.isNotEmpty
+            ? [
+                for (final p in rows.take(8))
+                  DeckSlide(
+                    key: 'read/${p.manga.id}',
+                    image: p.manga.coverNormal ?? p.manga.coverSmall,
+                    label: 'Continua a leggere',
+                    title: p.manga.title,
+                    meta: p.chapterLabel ?? 'Capitolo ${p.chapterIndex + 1}',
+                    action: 'Continua',
+                    actionIcon: Icons.chrome_reader_mode_rounded,
+                    onOpen: () => resumeReading(context, p),
+                  ),
+              ]
+            : [
+                for (final (n, m) in browse.take(8).indexed)
+                  DeckSlide(
+                    key: 'browse/${m.id}',
+                    image: m.coverNormal ?? m.coverSmall,
+                    label: 'In evidenza  ·  ${n + 1}',
+                    title: m.title,
+                    meta: [?m.type, ?m.year, ?m.status].join('  ·  '),
+                    overview: m.synopsis ?? '',
+                    action: 'Apri',
+                    onOpen: () => openManga(context, m),
+                  ),
+              ];
+        if (slides.isEmpty) return const SizedBox.shrink();
+        return DeckHero(tint: tint, slides: slides);
+      },
+    ),
+  );
 }

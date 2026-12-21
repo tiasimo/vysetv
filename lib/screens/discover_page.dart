@@ -8,6 +8,7 @@ import '../core/theme.dart';
 import '../data/discover.dart';
 import '../data/tmdb.dart';
 import '../widgets/common.dart';
+import '../widgets/deck_hero.dart';
 import '../widgets/media_rows.dart';
 import '../widgets/page_scrollbar.dart';
 
@@ -196,6 +197,8 @@ class _DiscoverPageState extends State<DiscoverPage> {
     );
   }
 
+  final _tint = ValueNotifier<Color?>(null);
+
   @override
   Widget build(BuildContext context) {
     final desktop = Layout.of(context) == FormFactor.desktop;
@@ -204,8 +207,8 @@ class _DiscoverPageState extends State<DiscoverPage> {
     return ColoredBox(
       color: VyseColors.bg,
       child: Stack(children: [
-        // Soft amber + violet haze in the corner so the page isn't a flat slab.
-        const Positioned(top: -220, right: -160, child: _Haze()),
+        // Atlas: the colour of the poster in front, washing down from the top
+        Positioned(top: 0, left: 0, right: 0, child: DeckGlow(tint: _tint)),
         ListenableBuilder(
           listenable: _c,
           builder: (context, _) {
@@ -216,6 +219,7 @@ class _DiscoverPageState extends State<DiscoverPage> {
               header: _Header(title: widget.title, subtitle: widget.subtitle, total: _c.total, logo: widget.logo),
               onApply: _apply,
               onOpenFilters: desktop ? _openFilterDrawer : _openFilterSheet,
+              tint: _tint,
             );
           },
         ),
@@ -324,8 +328,10 @@ class _Results extends StatelessWidget {
     required this.header,
     required this.onApply,
     required this.onOpenFilters,
+    this.tint,
   });
 
+  final ValueNotifier<Color?>? tint;
   final DiscoverController controller;
   final ScrollController scroll;
   final double top;
@@ -356,6 +362,26 @@ class _Results extends StatelessWidget {
           sliver: SliverToBoxAdapter(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               if (header != null) ...[header!, const SizedBox(height: 20)],
+              // Atlas: the deck of the first titles, in the order the page is sorted by
+              if (c.items.isNotEmpty) ...[
+                DeckHero(
+                  tint: tint,
+                  slides: [
+                    for (final (n, m) in c.items.take(8).indexed)
+                      DeckSlide(
+                        key: m.key,
+                        image: m.poster('w500'),
+                        label: '${q.sort.label}  ·  ${n + 1}',
+                        title: m.title,
+                        meta: [m.isTv ? 'Serie' : 'Film', ?m.year, if (m.rating > 0) '★ ${m.rating.toStringAsFixed(1)}'].join('  ·  '),
+                        overview: m.overview,
+                        action: 'Vedi',
+                        onOpen: () => openDetails(context, m),
+                      ),
+                  ],
+                ),
+                const SizedBox(height: 30),
+              ],
               Row(children: [
                 Expanded(child: _SortBar(sort: q.sort, onChanged: (s) => onApply(q.copyWith(sort: s)))),
                 if (onOpenFilters != null) ...[
