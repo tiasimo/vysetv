@@ -185,6 +185,7 @@ class _AnimeDetailsPageState extends State<AnimeDetailsPage> {
               future: _extras,
               builder: (context, x) => EpisodeExplorer.list(
                 episodes: _episodesOf(a),
+                resume: a.media,
                 backdrop: x.data?.fanart ?? a.banner,
                 onPlay: (e) => _play(a, e.number),
               ),

@@ -8,6 +8,7 @@ import '../core/format.dart';
 import '../core/layout.dart';
 import '../core/theme.dart';
 import '../data/tmdb.dart';
+import '../data/watch_progress.dart';
 import '../screens/player_page.dart';
 import 'common.dart';
 
@@ -53,11 +54,15 @@ class EpisodeExplorer extends StatefulWidget {
   const EpisodeExplorer({super.key, required Media this.show, required this.seasons}) : episodes = null, backdrop = null, onPlay = null;
 
   /// One run of episodes with no seasons (anime, numbered straight through), played by [onPlay].
-  const EpisodeExplorer.list({super.key, required Future<List<ExplorerEpisode>> this.episodes, this.backdrop, this.onPlay})
+  const EpisodeExplorer.list({super.key, required Future<List<ExplorerEpisode>> this.episodes, this.backdrop, this.onPlay, this.resume})
     : show = null,
       seasons = const [];
 
   final Media? show;
+
+  /// Atlas: the title whose progress decides where the explorer opens (list mode; a show uses
+  /// [show]): on the next episode to watch, not on the first.
+  final Media? resume;
   final List<Season> seasons;
   final Future<List<ExplorerEpisode>>? episodes;
   final void Function(ExplorerEpisode episode)? onPlay;
@@ -79,6 +84,28 @@ class _EpisodeExplorerState extends State<EpisodeExplorer> with SingleTickerProv
   int _size = 1 << 30; // episodes per window, worked out from the width
   final _focus = FocusNode();
   final _goto = TextEditingController();
+
+  /// Atlas: the episode to open on (the next to watch), until the list is in; then the window
+  /// is centred on it once its width is known.
+  int? _wantEp;
+  bool _center = false;
+
+  @override
+  void initState() {
+    super.initState();
+    final m = widget.show ?? widget.resume;
+    final p = m == null ? null : WatchProgress.find(m);
+    final ep = p?.episode;
+    if (p == null || ep == null || ep <= 0) return;
+    if (widget.show != null && p.season != null) {
+      final s = widget.seasons.where((x) => x.number == p.season).firstOrNull;
+      if (s != null && s != _season) {
+        _season = s;
+        _episodes = _load(s);
+      }
+    }
+    _wantEp = p.finished ? ep + 1 : ep;
+  }
 
   // the window glides between starts instead of jumping
   late final _slide = AnimationController(vsync: this, duration: const Duration(milliseconds: 520))..addListener(() => setState(() {}));
@@ -211,6 +238,14 @@ class _EpisodeExplorerState extends State<EpisodeExplorer> with SingleTickerProv
             ),
           );
         }
+        final want = _wantEp;
+        if (want != null) {
+          _wantEp = null;
+          final at = eps.indexWhere((e) => e.number == want);
+          // past the last one out: stay on the last (the next season starts on its own tab)
+          _picked = at >= 0 ? at : (want > eps.last.number ? eps.length - 1 : 0);
+          _center = true;
+        }
         final i = _picked.clamp(0, eps.length - 1);
         return Focus(
           focusNode: _focus,
@@ -247,6 +282,11 @@ class _EpisodeExplorerState extends State<EpisodeExplorer> with SingleTickerProv
                   _size = phone ? 12 : (box.maxWidth / 34).floor().clamp(12, 30);
                   final long = eps.length > _size;
                   final last = math.max(0, eps.length - _size);
+                  if (_center) {
+                    _center = false;
+                    _slide.stop();
+                    _start = long ? (_picked - _size ~/ 2).clamp(0, last) : 0;
+                  }
                   final target = long ? _start.clamp(0, last) : 0;
                   // mid-glide the window sits between two episodes: one extra stop slides in
                   final pos = long ? _shown.clamp(0.0, last.toDouble()) : 0.0;
