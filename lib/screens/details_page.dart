@@ -23,6 +23,8 @@ import '../widgets/hero_carousel.dart' show screenDecodeWidth;
 import '../widgets/media_rows.dart';
 import '../widgets/page_scrollbar.dart';
 import '../data/trackers/tracker_hub.dart';
+import '../data/list_status.dart';
+import 'my_list_page.dart' show statusIcon;
 
 part 'anime_details_page.dart';
 
@@ -779,52 +781,90 @@ class _Pill extends StatelessWidget {
   );
 }
 
-/// Heart that fills with a little pop when saved.
+/// Atlas: where this title is in My List (Da vedere, In corso, Completati, Abbandonati): a tap
+/// opens the list of states, to put it on one, move it, or take it off. Same for films, shows
+/// and anime; on AniList too for anime.
 class _SaveButton extends StatelessWidget {
   const _SaveButton({required this.media});
   final Media media;
 
+  Future<void> _pick(BuildContext context, WatchStatus? current) async {
+    final box = context.findRenderObject() as RenderBox?;
+    final at = box == null ? Offset.zero : box.localToGlobal(box.size.bottomLeft(Offset.zero));
+    final picked = await showMenu<Object>(
+      context: context,
+      color: VyseColors.surfaceHi,
+      position: RelativeRect.fromLTRB(at.dx, at.dy + 4, at.dx + 1, at.dy + 5),
+      items: [
+        for (final st in WatchStatus.values)
+          PopupMenuItem<Object>(
+            value: st,
+            height: 42,
+            child: Row(children: [
+              Icon(statusIcon(st), size: 18, color: st == current ? VyseColors.accent : VyseColors.textDim),
+              const SizedBox(width: 10),
+              Text(st.label, style: TextStyle(color: VyseColors.text, fontWeight: st == current ? FontWeight.w800 : FontWeight.w500)),
+              if (st == current) ...[const Spacer(), Icon(Icons.check_rounded, size: 18, color: VyseColors.accent)],
+            ]),
+          ),
+        if (current != null)
+          PopupMenuItem<Object>(
+            value: 'remove',
+            height: 42,
+            child: Row(children: [
+              Icon(Icons.bookmark_remove_outlined, size: 18, color: VyseColors.textDim),
+              const SizedBox(width: 10),
+              Text('Togli dalla lista', style: TextStyle(color: VyseColors.text)),
+            ]),
+          ),
+      ],
+    );
+    if (picked == 'remove') {
+      if (MyList.has(media)) TrackerHub.myListToggle(media);
+    } else if (picked is WatchStatus && picked != current) {
+      await ListStatusSync.set([media], picked);
+    }
+  }
+
   @override
-  Widget build(BuildContext context) => ValueListenableBuilder<Set<String>>(
-    valueListenable: MyList.saved,
-    builder: (context, saved, _) {
-      final on = saved.contains(media.key);
-      return Pressable(
-        onTap: () => TrackerHub.myListToggle(media),
-        builder: (context, hovered, pressed) => AnimatedScale(
-          scale: pressed ? .95 : 1,
-          duration: const Duration(milliseconds: 120),
-          child: AnimatedContainer(
-            duration: const Duration(milliseconds: 200),
-            height: 38,
-            padding: const EdgeInsets.symmetric(horizontal: 14),
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(8),
-              color: on ? VyseColors.accent.withValues(alpha: hovered ? .26 : .18) : VyseColors.ink.withValues(alpha: hovered ? .14 : .06),
-              border: Border.all(color: on ? VyseColors.accent.withValues(alpha: .5) : VyseColors.ink.withValues(alpha: hovered ? .22 : .08)),
-            ),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                AnimatedSwitcher(
-                  duration: const Duration(milliseconds: 260),
-                  transitionBuilder: (c, a) => ScaleTransition(
-                    scale: CurvedAnimation(parent: a, curve: Curves.easeOutBack),
-                    child: c,
-                  ),
-                  child: Icon(
-                    on ? Icons.favorite_rounded : Icons.favorite_outline_rounded,
-                    key: ValueKey(on),
+  Widget build(BuildContext context) => ValueListenableBuilder<List<SavedTitle>>(
+    valueListenable: MyList.items,
+    builder: (context, items, _) {
+      final current = items.where((s) => s.media.key == media.key).firstOrNull?.status;
+      final on = current != null;
+      return Builder(
+        builder: (context) => Pressable(
+          onTap: () => _pick(context, current),
+          tooltip: 'Stato in La mia lista',
+          builder: (context, hovered, pressed) => AnimatedScale(
+            scale: pressed ? .95 : 1,
+            duration: const Duration(milliseconds: 120),
+            child: AnimatedContainer(
+              duration: const Duration(milliseconds: 200),
+              height: 38,
+              padding: const EdgeInsets.symmetric(horizontal: 14),
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(8),
+                color: on ? VyseColors.accent.withValues(alpha: hovered ? .26 : .18) : VyseColors.ink.withValues(alpha: hovered ? .14 : .06),
+                border: Border.all(color: on ? VyseColors.accent.withValues(alpha: .5) : VyseColors.ink.withValues(alpha: hovered ? .22 : .08)),
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(
+                    on ? statusIcon(current) : Icons.bookmark_add_outlined,
                     size: 17,
                     color: on ? VyseColors.accent : VyseColors.text,
                   ),
-                ),
-                const SizedBox(width: 7),
-                Text(
-                  on ? 'Salvato' : 'Salva',
-                  style: TextStyle(color: VyseColors.text, fontWeight: FontWeight.w600, fontSize: 13),
-                ),
-              ],
+                  const SizedBox(width: 7),
+                  Text(
+                    on ? current.label : 'Aggiungi alla lista',
+                    style: TextStyle(color: VyseColors.text, fontWeight: FontWeight.w600, fontSize: 13),
+                  ),
+                  const SizedBox(width: 4),
+                  Icon(Icons.expand_more_rounded, size: 16, color: VyseColors.textDim),
+                ],
+              ),
             ),
           ),
         ),
