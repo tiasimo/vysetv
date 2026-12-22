@@ -1,0 +1,15 @@
+<svg viewBox="0 0 512 512" width="512" height="512" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Icona Atlas: A con orbita">
+<defs>
+<linearGradient id="o-bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#14224A"/><stop offset="1" stop-color="#1E1247"/></linearGradient>
+<radialGradient id="o-glow" cx=".5" cy=".46" r=".5"><stop offset="0" stop-color="#8C7CFF" stop-opacity=".45"/><stop offset="1" stop-color="#8C7CFF" stop-opacity="0"/></radialGradient>
+<linearGradient id="o-a" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#4FD8F0"/><stop offset=".55" stop-color="#8C7CFF"/><stop offset="1" stop-color="#C77DFF"/></linearGradient>
+<linearGradient id="o-ring" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#BFF3FF" stop-opacity=".95"/><stop offset="1" stop-color="#E7D6FF" stop-opacity=".95"/></linearGradient>
+</defs>
+<rect width="512" height="512" fill="url(#o-bg)"/>
+<rect width="512" height="512" fill="url(#o-glow)"/>
+<g fill="#FFFFFF" opacity=".55"><circle cx="96" cy="110" r="3"/><circle cx="420" cy="92" r="2.5"/><circle cx="440" cy="400" r="3"/><circle cx="70" cy="380" r="2"/><circle cx="380" cy="170" r="2"/></g>
+<ellipse cx="256" cy="300" rx="196" ry="62" transform="rotate(-14 256 300)" fill="none" stroke="url(#o-ring)" stroke-opacity=".55" stroke-width="12"/>
+<polyline points="150,402 256,118 362,402" fill="none" stroke="url(#o-a)" stroke-width="54" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M65.8 347.4 A196 62 -14 0 0 446.2 252.6" fill="none" stroke="url(#o-ring)" stroke-width="12" stroke-linecap="round"/>
+<path d="M364 300 L372 320 L392 328 L372 336 L364 356 L356 336 L336 328 L356 320 Z" fill="#FFFFFF"/>
+</svg>
