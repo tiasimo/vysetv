@@ -65,7 +65,6 @@ dependencies:
   window_manager: ^0.5.2
   url_launcher: ^6.3.3
   html: ^0.15.5
-  video_player: ^2.10.0 # Atlas: the boot film
   shared_preferences: ^2.3.3
   crypto: ^3.0.5
   pointycastle: 4.0.0

@@ -27,7 +27,7 @@ import 'core/layout.dart';
 import 'core/nav.dart' show rootNavigatorKey;
 import 'core/perf.dart';
 import 'core/theme.dart';
-import 'screens/intro_screen.dart';
+import 'screens/shell.dart';
 import 'services/iptv/iptv_settings.dart';
 
 /// Phones: no status bar or navigation buttons. A swipe from the edge shows them for a moment
@@ -216,7 +216,7 @@ class _VyseAppState extends State<VyseApp> with WidgetsBindingObserver {
         debugShowCheckedModeBanner: false,
         theme: buildVyseTheme(),
         scrollBehavior: const VyseScrollBehavior(),
-        home: const IntroScreen(),
+        home: const AppShell(), // Atlas: straight in, no boot film
         builder: (context, child) => MacFullScreenScope(child: withThemeAccent(child)),
       );
 }
