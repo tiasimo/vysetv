@@ -51,7 +51,7 @@ class ExplorerEpisode {
 /// window (12 stops on phones, up to 30 on wide screens) that slides along, and "Go to #" glides
 /// it to any episode.
 class EpisodeExplorer extends StatefulWidget {
-  const EpisodeExplorer({super.key, required Media this.show, required this.seasons}) : episodes = null, backdrop = null, onPlay = null;
+  const EpisodeExplorer({super.key, required Media this.show, required this.seasons}) : episodes = null, backdrop = null, onPlay = null, resume = null;
 
   /// One run of episodes with no seasons (anime, numbered straight through), played by [onPlay].
   const EpisodeExplorer.list({super.key, required Future<List<ExplorerEpisode>> this.episodes, this.backdrop, this.onPlay, this.resume})
