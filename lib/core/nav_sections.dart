@@ -31,6 +31,7 @@ const navItems = [
   NavItem('history', 'Cronologia', Icons.history_rounded, Icons.history_rounded),
   NavItem('servers', 'Server', Icons.dns_outlined, Icons.dns_rounded),
   NavItem('manga', 'Manga', Icons.menu_book_outlined, Icons.menu_book_rounded),
+  NavItem('comics', 'Fumetti', Icons.auto_stories_outlined, Icons.auto_stories_rounded),
   NavItem('music', 'Musica', Icons.music_note_outlined, Icons.music_note_rounded),
   NavItem('audiobooks', 'Audiolibri', Icons.headphones_outlined, Icons.headphones_rounded),
   NavItem('live', 'TV in diretta', Icons.live_tv_outlined, Icons.live_tv_rounded),

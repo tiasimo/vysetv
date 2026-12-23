@@ -76,6 +76,7 @@ Widget _tabRoot(NavItem item) => switch (item.id) {
       'history' => const HistoryPage(),
       'servers' => const ServersPage(),
       'manga' => const MangaPage(),
+      'comics' => const MangaPage(comics: true),
       'music' => const MusicShell(),
       'audiobooks' => const AudiobooksPage(),
       'live' => const LiveTvPage(),

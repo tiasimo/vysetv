@@ -103,6 +103,7 @@ class AppSettings {
   static final animeAutoSubs = Setting<bool>('lw.anime.autoSubs', true);
   // Lorewatch: the manga library the Manga page browses (MangaLibraryChoice)
   static final mangaLibrary = Setting<String>('lw.manga.library', 'mangaworld');
+  static final comicsLibrary = Setting<String>('lw.comics.library', 'readcomicsonline');
   // Lorewatch: day or night: 'system', 'light', 'dark'
   static final themeMode = Setting<String>('lw.theme.mode', 'dark');
   static final seekSeconds = Setting<int>('play.seek', 10);
@@ -184,7 +185,7 @@ class AppSettings {
         subtitleShadow, subtitleShadowColor, subtitleBlur, subtitleSpacing, subtitleTop, subtitleLift, subtitleOnPicture, subtitleAss,
         audioDelayMs, audioPassthrough, audioChannels, hdrOutput, matchRefreshRate, volumeLevelling,
         upscaler, ambientLight, partyLibrary, musicAutoplay, debridProvider, debridOn, updateAuto, updateSkipped, myListGrid, myListSort, partyMembers, partySounds, partyMuted, animeAdult, animeAudio,
-        movieAudio, tvAudio, movieSubs, tvSubs, animeSubs, movieAutoSubs, tvAutoSubs, animeAutoSubs, mangaLibrary, themeMode,
+        movieAudio, tvAudio, movieSubs, tvSubs, animeSubs, movieAutoSubs, tvAutoSubs, animeAutoSubs, mangaLibrary, comicsLibrary, themeMode,
       ];
 
   static Future<void> initialize() async {

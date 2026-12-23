@@ -10,6 +10,7 @@ import '../../data/app_settings.dart';
 import 'mangadex_source.dart';
 import 'mangaworld_source.dart';
 import 'mangaread_source.dart';
+import 'comics_source.dart';
 
 const String _baseUrl = 'https://weebcentral.com';
 const String _coverCdn = 'https://temp.compsci88.com/cover';
@@ -29,12 +30,27 @@ class MangaLibraryChoice {
 
   static MangaLibraryChoice get current =>
       all.firstWhere((c) => c.id == AppSettings.mangaLibrary.value, orElse: () => all.first);
+
+  /// Atlas: the comics libraries (Fumetti), in English.
+  static const comics = [
+    MangaLibraryChoice('readcomicsonline', 'ReadComicsOnline · Inglese'),
+    MangaLibraryChoice('comichubfree', 'ComicHubFree · Inglese'),
+  ];
+
+  static MangaLibraryChoice get currentComics =>
+      comics.firstWhere((c) => c.id == AppSettings.comicsLibrary.value, orElse: () => comics.first);
 }
 
 class MangaService {
   final MangaDexSource _dex = MangaDexSource();
   final MangaWorldSource _world = MangaWorldSource();
   final MangaReadSource _read = MangaReadSource();
+  final ComicsSource _comics = ComicsSource();
+
+  /// Atlas: the comics library picked on the Fumetti page.
+  Future<List<Manga>> getComics({int page = 1}) => _comics.browse(MangaLibraryChoice.currentComics.id, page: page);
+  Future<List<Manga>> searchComics(String query, {int page = 1}) =>
+      _comics.search(MangaLibraryChoice.currentComics.id, query, page: page);
 
   static bool get _readPicked => MangaLibraryChoice.current.id == 'mangaread';
 
@@ -388,6 +404,7 @@ class MangaService {
     if (MangaDexSource.owns(seriesId)) return _dex.chapters(seriesId);
     if (MangaWorldSource.owns(seriesId)) return _world.chapters(seriesId);
     if (MangaReadSource.owns(seriesId)) return _read.chapters(seriesId);
+    if (ComicsSource.owns(seriesId)) return _comics.chapters(seriesId);
     try {
       final html =
           await _fetchHtml('$_baseUrl/series/$seriesId/full-chapter-list');
@@ -429,6 +446,7 @@ class MangaService {
     if (MangaDexSource.owns(chapterId)) return _dex.pages(chapterId);
     if (MangaWorldSource.owns(chapterId)) return _world.pages(chapterId);
     if (MangaReadSource.owns(chapterId)) return _read.pages(chapterId);
+    if (ComicsSource.owns(chapterId)) return _comics.pages(chapterId);
     try {
       final url =
           '$_baseUrl/chapters/$chapterId/images?is_prev=False&current_page=1&reading_style=long_strip';

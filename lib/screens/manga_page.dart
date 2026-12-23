@@ -11,6 +11,7 @@ import '../models/manga/manga.dart';
 import '../services/manga/manga_service.dart';
 import '../widgets/common.dart';
 import '../widgets/deck_hero.dart';
+import '../services/manga/comics_source.dart';
 import '../widgets/manga_widgets.dart';
 import '../widgets/media_rows.dart';
 import '../widgets/page_scrollbar.dart';
@@ -23,7 +24,10 @@ Future<void> openManga(BuildContext context, Manga m, {String? heroTag}) =>
 
 /// Manga tab: search, tag filters, Continue reading + Favorites shelves, then an endless cover grid.
 class MangaPage extends StatefulWidget {
-  const MangaPage({super.key, this.initialTag});
+  const MangaPage({super.key, this.initialTag, this.comics = false});
+
+  /// Atlas: the Fumetti page: the same page, on the comics libraries.
+  final bool comics;
 
   /// Opens pre-filtered (tapping a tag on a details page).
   final String? initialTag;
@@ -108,7 +112,9 @@ class _MangaPageState extends State<MangaPage> {
       _error = null;
     });
     try {
-      final batch = _query.isNotEmpty
+      final batch = widget.comics
+          ? (_query.isNotEmpty ? await mangaService.searchComics(_query, page: _page) : await mangaService.getComics(page: _page))
+          : _query.isNotEmpty
           ? await mangaService.searchManga(_query, page: _page)
           : await mangaService.getManga(page: _page, tag: _tag);
       if (!mounted || gen != _generation) return;
@@ -143,7 +149,7 @@ class _MangaPageState extends State<MangaPage> {
       FormFactor.desktop => (MediaQuery.sizeOf(context).width * .1).clamp(150.0, 190.0),
     };
     final browsing = _query.isEmpty;
-    final tags = MangaService.availableTags;
+    final tags = widget.comics ? const <String>[] : MangaService.availableTags;
 
     return ColoredBox(
       color: VyseColors.bg,
@@ -156,8 +162,12 @@ class _MangaPageState extends State<MangaPage> {
               padding: EdgeInsets.fromLTRB(inset, top, right, 18),
               sliver: SliverToBoxAdapter(
                 child: SectionHeader(
-                  title: _tag ?? 'Manga',
-                  subtitle: _tag == null ? 'Leggi le serie, un capitolo alla volta' : 'Manga con tag $_tag',
+                  title: _tag ?? (widget.comics ? 'Fumetti' : 'Manga'),
+                  subtitle: widget.comics
+                      ? 'Marvel, DC, Image e gli altri, un numero alla volta'
+                      : _tag == null
+                      ? 'Leggi le serie, un capitolo alla volta'
+                      : 'Manga con tag $_tag',
                 ),
               ),
             ),
@@ -173,7 +183,7 @@ class _MangaPageState extends State<MangaPage> {
                       offset: 10,
                       child: VyseSearchField(
                         controller: _text,
-                        hint: 'Cerca manga',
+                        hint: widget.comics ? 'Cerca fumetti' : 'Cerca manga',
                         busy: _loading && !browsing && _items.isEmpty,
                         onSubmit: _search,
                       ),
@@ -189,20 +199,21 @@ class _MangaPageState extends State<MangaPage> {
                 child: SizedBox(
                   height: 34,
                   child: ValueListenableBuilder(
-                    valueListenable: AppSettings.mangaLibrary,
+                    valueListenable: widget.comics ? AppSettings.comicsLibrary : AppSettings.mangaLibrary,
                     builder: (context, _, _) => ListView.separated(
                       scrollDirection: Axis.horizontal,
                       padding: EdgeInsets.only(left: inset, right: right),
-                      itemCount: MangaLibraryChoice.all.length,
+                      itemCount: (widget.comics ? MangaLibraryChoice.comics : MangaLibraryChoice.all).length,
                       separatorBuilder: (_, _) => const SizedBox(width: 8),
                       itemBuilder: (_, i) {
-                        final c = MangaLibraryChoice.all[i];
+                        final c = (widget.comics ? MangaLibraryChoice.comics : MangaLibraryChoice.all)[i];
+                        final cur = widget.comics ? MangaLibraryChoice.currentComics : MangaLibraryChoice.current;
                         return FilterChipPill(
                           label: c.label,
-                          selected: MangaLibraryChoice.current.id == c.id,
+                          selected: cur.id == c.id,
                           onTap: () {
-                            if (MangaLibraryChoice.current.id == c.id) return;
-                            AppSettings.mangaLibrary.set(c.id);
+                            if (cur.id == c.id) return;
+                            (widget.comics ? AppSettings.comicsLibrary : AppSettings.mangaLibrary).set(c.id);
                             _tag = null;
                             _restart();
                           },
@@ -237,11 +248,11 @@ class _MangaPageState extends State<MangaPage> {
             if (browsing && _tag == null)
               SliverPadding(
                 padding: EdgeInsets.fromLTRB(inset, 0, right, 30),
-                sliver: SliverToBoxAdapter(child: _MangaDeck(tint: _tint, browse: _items)),
+                sliver: SliverToBoxAdapter(child: _MangaDeck(tint: _tint, browse: _items, comics: widget.comics)),
               ),
             if (browsing && _tag == null) ...[
-              SliverToBoxAdapter(child: _ContinueShelf(coverW: coverW)),
-              SliverToBoxAdapter(child: _FavoritesShelf(coverW: coverW)),
+              SliverToBoxAdapter(child: _ContinueShelf(coverW: coverW, comics: widget.comics)),
+              SliverToBoxAdapter(child: _FavoritesShelf(coverW: coverW, comics: widget.comics)),
               SliverToBoxAdapter(child: ShelfHeader(title: 'Sfoglia')),
             ] else
               SliverToBoxAdapter(child: ShelfHeader(title: browsing ? 'Sfoglia' : 'Risultati per "$_query"')),
@@ -311,9 +322,13 @@ class _MangaPageState extends State<MangaPage> {
   }
 }
 
+/// Atlas: whether a series belongs to the Fumetti page rather than the Manga one.
+bool _isComic(Manga m) => ComicsSource.owns(m.id);
+
 class _ContinueShelf extends StatelessWidget {
-  const _ContinueShelf({required this.coverW});
+  const _ContinueShelf({required this.coverW, this.comics = false});
   final double coverW;
+  final bool comics;
 
   @override
   Widget build(BuildContext context) => ValueListenableBuilder<int>(
@@ -322,7 +337,7 @@ class _ContinueShelf extends StatelessWidget {
           key: ValueKey(rev),
           future: MangaHistory.load(),
           builder: (context, snap) {
-            final rows = snap.data ?? const <MangaProgress>[];
+            final rows = (snap.data ?? const <MangaProgress>[]).where((p) => _isComic(p.manga) == comics).toList();
             if (rows.isEmpty) return const SizedBox.shrink();
             return Shelf<MangaProgress>(
               key: ValueKey('continue/$rev'),
@@ -347,13 +362,15 @@ class _ContinueShelf extends StatelessWidget {
 }
 
 class _FavoritesShelf extends StatelessWidget {
-  const _FavoritesShelf({required this.coverW});
+  const _FavoritesShelf({required this.coverW, this.comics = false});
   final double coverW;
+  final bool comics;
 
   @override
   Widget build(BuildContext context) => ValueListenableBuilder<List<Manga>>(
         valueListenable: MangaFavorites.items,
-        builder: (context, favs, _) {
+        builder: (context, all, _) {
+          final favs = all.where((m) => _isComic(m) == comics).toList();
           if (favs.isEmpty) return const SizedBox.shrink();
           return Shelf<Manga>(
             key: ValueKey('favs/${favs.length}/${favs.first.id}'),
@@ -374,9 +391,10 @@ class _FavoritesShelf extends StatelessWidget {
 
 /// Atlas: the deck on top of the Manga page.
 class _MangaDeck extends StatelessWidget {
-  const _MangaDeck({required this.tint, required this.browse});
+  const _MangaDeck({required this.tint, required this.browse, this.comics = false});
   final ValueNotifier<Color?> tint;
   final List<Manga> browse;
+  final bool comics;
 
   @override
   Widget build(BuildContext context) => ValueListenableBuilder<int>(
@@ -385,7 +403,7 @@ class _MangaDeck extends StatelessWidget {
       key: ValueKey(rev),
       future: MangaHistory.load(),
       builder: (context, snap) {
-        final rows = snap.data ?? const <MangaProgress>[];
+        final rows = (snap.data ?? const <MangaProgress>[]).where((p) => _isComic(p.manga) == comics).toList();
         final slides = rows.isNotEmpty
             ? [
                 for (final p in rows.take(8))
@@ -394,7 +412,7 @@ class _MangaDeck extends StatelessWidget {
                     image: p.manga.coverNormal ?? p.manga.coverSmall,
                     label: 'Continua a leggere',
                     title: p.manga.title,
-                    meta: p.chapterLabel ?? 'Capitolo ${p.chapterIndex + 1}',
+                    meta: p.chapterLabel ?? (comics ? 'Numero ${p.chapterIndex + 1}' : 'Capitolo ${p.chapterIndex + 1}'),
                     action: 'Continua',
                     actionIcon: Icons.chrome_reader_mode_rounded,
                     onOpen: () => resumeReading(context, p),

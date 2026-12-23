@@ -17,6 +17,7 @@ import '../widgets/page_scrollbar.dart';
 import '../widgets/section_chrome.dart';
 import 'manga_page.dart';
 import 'manga_reader_page.dart';
+import '../services/manga/comics_source.dart';
 import 'my_list_page.dart' show pickWatchStatus;
 import '../data/list_status.dart';
 import '../data/tmdb.dart' show MyList, SavedTitle, WatchStatus, Media;
@@ -203,7 +204,7 @@ class _MangaDetailsPageState extends State<MangaDetailsPage> {
                         : 'Inizia a leggere',
                 onTap: order.isEmpty ? () {} : () => resume ? _read(order, p.chapterIndex, page: p.page) : _read(order, 0),
               ),
-              _MyListButton(manga: m),
+              if (!ComicsSource.owns(m.id)) _MyListButton(manga: m),
               ValueListenableBuilder<List<Manga>>(
                 valueListenable: MangaFavorites.items,
                 builder: (context, _, _) {
